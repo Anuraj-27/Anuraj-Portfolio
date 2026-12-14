@@ -4,10 +4,11 @@ import { Link } from 'react-router-dom'
 import { container, EmptyState, primaryButton, SectionHeading } from './components'
 import { adminButton, ProjectEditor } from './ProjectEditor'
 import { SkillsManagement } from './SkillsManagement'
+import { ResumeManagement } from './ResumeManagement'
 import { deleteProject, getAllAdminProjects, maxDisplayOrder, moveProject, refreshAdminProjects, updateProject, useAdminProjectState, useProjectList } from './projectService'
 
 export default function AdminDashboard({ connected, onLogout }: { connected: boolean; onLogout: () => Promise<void> }) {
-  const [panel, setPanel] = useState<'projects' | 'skills'>('projects')
+  const [panel, setPanel] = useState<'projects' | 'skills' | 'resume'>('projects')
   const projects = useProjectList(getAllAdminProjects)
   const state = useAdminProjectState()
   const categories = [...new Set(projects.map(({ category }) => category))].sort((a, b) => a.localeCompare(b))
@@ -44,9 +45,11 @@ export default function AdminDashboard({ connected, onLogout }: { connected: boo
 
   return <main className={container + ' py-9 sm:py-12'}>
     <div className="flex flex-wrap items-start justify-between gap-4">
-      <SectionHeading title={panel === 'projects' ? 'Project Management' : 'Skills Management'} page />
+      <SectionHeading title={panel === 'projects' ? 'Project Management' : panel === 'skills' ? 'Skills Management' : 'Résumé Management'} page />
       <div className="flex flex-wrap gap-2">
-        <Link to={panel === 'projects' ? '/projects' : '/skills'} className={adminButton}>{panel === 'projects' ? 'View Projects' : 'View Skills'}</Link>
+        <Link to={panel === 'projects' ? '/projects' : panel === 'skills' ? '/skills' : '/'} className={adminButton}>
+          {panel === 'projects' ? 'View Projects' : panel === 'skills' ? 'View Skills' : 'View Home'}
+        </Link>
         <button type="button" className={adminButton} disabled={pending || Boolean(editing)} onClick={() => { void runCommand(onLogout) }}>Logout</button>
       </div>
     </div>
@@ -54,11 +57,12 @@ export default function AdminDashboard({ connected, onLogout }: { connected: boo
       {connected ? 'Connected to Supabase. Saved changes persist across sessions.'
         : 'Local development preview. Changes apply in this tab and reset when you refresh.'}
     </p>
-    <div role="group" aria-label="Manage portfolio" className="mb-6 flex flex-wrap gap-2">
+    <div role="group" aria-label="Manage content" className="mb-6 flex flex-wrap gap-2">
       <button type="button" className={adminButton + ' aria-pressed:bg-sage'} aria-pressed={panel === 'projects'} onClick={() => setPanel('projects')}>Projects</button>
       <button type="button" className={adminButton + ' aria-pressed:bg-sage'} aria-pressed={panel === 'skills'} onClick={() => setPanel('skills')}>Skills</button>
+      <button type="button" className={adminButton + ' aria-pressed:bg-sage'} aria-pressed={panel === 'resume'} onClick={() => setPanel('resume')}>Résumé</button>
     </div>
-    {panel === 'skills' ? <SkillsManagement /> : editing ? <ProjectEditor key={editing} project={selected} categories={categories} nextOrder={nextOrder} onClose={closeEditor} /> : <>
+    {panel === 'resume' ? <ResumeManagement connected={connected} /> : panel === 'skills' ? <SkillsManagement /> : editing ? <ProjectEditor key={editing} project={selected} categories={categories} nextOrder={nextOrder} onClose={closeEditor} /> : <>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-serif text-2xl font-semibold">Projects</h2>
         <button type="button" ref={addButton} className={primaryButton + ' disabled:opacity-50'} disabled={locked} onClick={() => { setNotice(''); setEditing('new') }}><Plus size={17} />Add New Project</button>

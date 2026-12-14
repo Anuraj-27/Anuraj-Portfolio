@@ -28,7 +28,7 @@ export function AdminRoute() {
     robots.name = 'robots'
     robots.content = 'noindex, nofollow'
     document.head.append(robots)
-    document.title = 'Project Admin | Portfolio'
+    document.title = 'Project Admin'
     return () => {
       robots.remove()
       document.title = oldTitle
@@ -126,13 +126,13 @@ export function AdminRoute() {
     <div className="rounded-card border border-border bg-cream p-6 shadow-card sm:p-8">
       <SectionHeading title="Project Admin" page />
       <p id="admin-access" className="mt-3 text-sm leading-relaxed text-muted">
-        {supabase ? 'Sign in with your portfolio admin account.'
+        {supabase ? 'Sign in with your admin account.'
           : local ? 'Open the local preview to manage temporary projects.'
             : 'Admin access is locked until Supabase is configured.'}
       </p>
       {checking ? <p role="status" className="mt-5 text-sm text-muted">Checking access…</p>
         : signedIn ? <div className="mt-5 grid justify-items-start gap-3">
-          <p role="alert" className="text-sm text-earth">{error || (checkError ? 'Could not verify admin access.' : 'This account does not have portfolio admin access.')}</p>
+          <p role="alert" className="text-sm text-earth">{error || (checkError ? 'Could not verify admin access.' : 'This account does not have admin access.')}</p>
           {checkError && <button type="button" className="text-link min-h-11 text-sm font-semibold" onClick={() => { setError(''); setAttempt((current) => current + 1) }}>Retry check</button>}
           <button type="button" className={primaryButton} onClick={() => { void logout().catch(() => setError('Could not sign out. Try again.')) }}>Sign out</button>
         </div> : <form onSubmit={submit} aria-describedby="admin-access" aria-busy={loading} className="mt-6 grid gap-3">
@@ -156,6 +156,6 @@ export function AdminRoute() {
         </form>}
       {local && <button type="button" className="text-link mt-3 min-h-11 text-sm font-semibold" disabled={loading} onClick={() => setPreview(true)}>Open local preview</button>}
     </div>
-    <Link to="/" className="text-link mx-auto inline-flex min-h-11 items-center text-sm font-semibold">Return to Portfolio</Link>
+    <Link to="/" className="text-link mx-auto inline-flex min-h-11 items-center text-sm font-semibold">Return Home</Link>
   </main>
 }

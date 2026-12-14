@@ -1,7 +1,7 @@
 ﻿import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowRight, Menu, X } from 'lucide-react'
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
-import { homepage, profile } from './content/portfolio'
+import { homepage } from './content/portfolio'
 import { Resume } from './components'
 import { AdminRoute } from './AdminRoute'
 import { About, Contact, ExperiencePage, Home, NotFound, Projects, Skills } from './pages'
@@ -16,9 +16,8 @@ const routes = [
 ]
 
 function Brand() {
-  return <Link to="/" className="inline-flex min-h-11 items-center gap-3 rounded-control font-serif text-[23px] font-bold">
-    <img src="/mark.svg" width="38" height="38" alt="" />
-    <span>{profile.name ?? 'Portfolio'}</span>
+  return <Link to="/" aria-label="Home" className="inline-flex size-12 shrink-0 items-center justify-center rounded-control">
+    <img src="/brands/ay-monogram.png" width="48" height="48" alt="" />
   </Link>
 }
 
@@ -103,8 +102,7 @@ function PublicApp() {
   useLayoutEffect(() => {
     const pathname = location.pathname.replace(/\/+$/, '').toLowerCase() || '/'
     const route = routes.find(({ path }) => path === pathname)
-    const name = profile.name ?? 'Portfolio'
-    document.title = route?.path === '/' ? homepage.name : (route?.label ?? 'Page not found') + ' | ' + name
+    document.title = route?.path === '/' ? homepage.name : route?.label ?? 'Page not found'
     if (previousPath.current !== location.pathname) {
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
       main.current?.focus({ preventScroll: true })

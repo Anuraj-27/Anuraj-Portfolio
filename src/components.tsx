@@ -1,13 +1,37 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { ArrowDownToLine, ArrowUpRight } from 'lucide-react'
 import { experience, profile, type ExternalLink, type ProfileLink } from './content/portfolio'
+import { downloadResume, useResume } from './resumeService'
 
 export const primaryButton = 'inline-flex min-h-12 items-center justify-center gap-2.5 rounded-control bg-forest px-5 text-sm font-semibold text-white transition-colors hover:bg-forest-dark active:bg-ink'
 const secondaryButton = 'inline-flex min-h-12 items-center justify-center gap-2 rounded-control border border-forest px-4 text-sm font-semibold text-forest transition-colors hover:bg-sage active:bg-border'
 export const container = 'mx-auto w-full max-w-shell px-5 sm:px-8'
 
 export function Resume({ compact = false, downloadLabel = 'Résumé' }: { compact?: boolean; downloadLabel?: string }) {
+  const { current, status } = useResume()
+  const [downloading, setDownloading] = useState(false)
+  const [error, setError] = useState('')
   const size = compact ? ' !min-h-10 !px-3.5' : ''
+
+  async function download() {
+    setDownloading(true)
+    setError('')
+    try {
+      await downloadResume()
+    } catch (problem) {
+      setError(problem instanceof Error ? problem.message : 'Could not download the résumé.')
+    } finally {
+      setDownloading(false)
+    }
+  }
+
+  if (current?.file_path || status === 'error') return <div className="inline-grid max-w-full gap-1.5">
+    <button type="button" className={secondaryButton + size + ' disabled:opacity-60'} disabled={downloading} onClick={download}>
+      <ArrowDownToLine size={16} aria-hidden="true" />{downloading ? 'Downloading…' : downloadLabel}
+    </button>
+    {error && <p role="alert" className="max-w-48 text-sm text-earth">{error}</p>}
+  </div>
+
   return profile.resume ? (
     <a className={secondaryButton + size} href={profile.resume} download><ArrowDownToLine size={16} />{downloadLabel}</a>
   ) : (

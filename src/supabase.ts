@@ -26,6 +26,7 @@ export type SkillSectionRow = { id: string; name: string; display_order: number 
 export type SkillRow = SkillSectionRow & { section_id: string; icon: string | null }
 export type SkillSectionInput = Omit<SkillSectionRow, 'id'>
 export type SkillInput = Omit<SkillRow, 'id'>
+export type ResumeRow = { id: number; file_path: string | null; updated_at: string | null }
 
 type Database = {
   public: {
@@ -53,6 +54,12 @@ type Database = {
           referencedRelation: 'skill_sections'
           referencedColumns: ['id']
         }]
+      }
+      resume_settings: {
+        Row: ResumeRow
+        Insert: never
+        Update: Pick<ResumeRow, 'file_path'>
+        Relationships: []
       }
     }
     Views: Record<never, never>

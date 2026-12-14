@@ -49,3 +49,5 @@ The contact form is a local preview with its submit button disabled. Contact lin
 Supabase Auth signs in the user, and the database and Storage policies enforce permissions. Public views read published projects and obtain short-lived image URLs. With no Supabase settings, `/admin` offers the temporary in-memory preview on a loopback development URL. An unconfigured production build keeps admin access locked.
 
 Apply [the Skills migration](supabase/migrations/20261213000200_portfolio_skills.sql) after the portfolio migration. It seeds the initial sections and skills once. Use **Skills** in the authenticated admin dashboard for later changes. Deleting a section also deletes its skills, and empty sections are visible only in the admin interface.
+
+Apply [the résumé migration](supabase/migrations/20261214000100_portfolio_resume.sql) to enable **Admin → Résumé**. Upload and publish a PDF up to 5 MB. The public buttons download the currently published file. Upload a new PDF there to replace it.
